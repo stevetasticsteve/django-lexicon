@@ -266,6 +266,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.lexicon.tasks.backup_projects",
         "schedule": 86400.0,  # 24 hours in seconds
     },
+    "cleanup-inactive-users": {
+        "task": "yourapp.tasks.cleanup_inactive_users",
+        "schedule": {"day_of_month": 1, "hour": 2, "minute": 0},
+        "kwargs": {"days": 7},
+    },
 }
 
 # load the version from pyproject.toml

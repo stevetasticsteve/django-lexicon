@@ -2,12 +2,13 @@ import csv
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from celery import shared_task
 from django.conf import settings
-from django.core.management import call_command
+from django.contrib.auth import get_user_model
 from django.db import DataError, IntegrityError
+from django.utils import timezone
 
 from apps.lexicon import models
 
@@ -17,6 +18,8 @@ backup_log = logging.getLogger("lexicon.backup")
 BACKUP_DIR = getattr(
     settings, "BACKUP_DIR", os.path.join(settings.BASE_DIR, "data", "backups")
 )
+
+User = get_user_model()
 
 
 @shared_task
@@ -233,3 +236,13 @@ def backup_projects() -> None:
                 )
 
     backup_log.info("Project backups completed.")
+
+
+@shared_task
+def cleanup_inactive_users(days=7):
+    """Delete users that have not completed registration after 7 days.
+
+    Aims to cut down on bot registration spam in the admin."""
+    cutoff = timezone.now() - timedelta(days=days)
+    deleted, _ = User.objects.filter(is_active=False, date_joined__lt=cutoff).delete()
+    log.info(f"Deleted {deleted} inactive users as a scheduled task.")
