@@ -191,7 +191,7 @@ class TestWordAffixViews:
         )
         # Select both affixes
         client.force_login(permissioned_user)
-        response = client.get(url, HTTP_HX_REQUEST="true", follow=True)
+        response = client.get(url, HTTP_HX_REQUEST="true")
         # Should redirect to the affix list fragment (200 or 302 depending on htmx follow)
         assert response.status_code == 200
         # Refresh word from DB and check affixes

@@ -379,6 +379,14 @@ class Variation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+        """Code that runs whenever a Variation is saved.
+        Enforces lower case and updates project version."""
+        # enforce lower case
+        self.text = self.text.lower()
+        self.word.project.increment_version()
+        return super(Variation, self).save(*args, **kwargs)
+
     def __str__(self):
         """What Python calls this object when it shows it on screen."""
         return (
@@ -447,7 +455,7 @@ class IgnoreWord(models.Model):
         self.text = self.text.lower()
         self.project.increment_version()
         return super(IgnoreWord, self).save(*args, **kwargs)
-    
+
     def delete(self):
         """Increment the project version number on delete."""
         self.project.increment_version()
