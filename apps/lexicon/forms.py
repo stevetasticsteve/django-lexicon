@@ -333,6 +333,13 @@ class WordAffixForm(forms.ModelForm):
             "affixes": forms.CheckboxSelectMultiple,
         }
 
+    def __init__(self, *args, project=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if project is not None:
+            self.fields["affixes"].queryset = models.Affix.objects.filter(
+                project=project
+            )
+
 
 class AffixFileForm(forms.ModelForm):
     """

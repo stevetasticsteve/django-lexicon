@@ -157,6 +157,11 @@ class UpdateWordAffixes(
     form_class = forms.WordAffixForm
     template_name = "lexicon/forms/word_affix_form.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["project"] = self.get_project()
+        return kwargs
+
     def get_success_url(self) -> str:
         """Return the URL to redirect to after successfully updating word affixes.
 
@@ -169,6 +174,12 @@ class UpdateWordAffixes(
                 "lang_code": self.get_project().language_code,
                 "pk": self.get_word().pk,
             },
+        )
+
+    def get_queryset(self):
+        project = self.get_project()
+        return models.LexiconEntry.objects.filter(
+            project=self.get_project(), pk=self.get_word().pk
         )
 
     def form_valid(self, form) -> HttpResponseRedirect | HttpResponse:

@@ -43,9 +43,9 @@ class TestAffixFileViews:
         # Patch hunspell.unmunch to return a predictable result
         monkeypatch.setattr(
             "apps.lexicon.utils.hunspell.unmunch",
-            lambda words, affix: ["walked", "walking"]
-            if words == "walk" and affix == "SFX"
-            else [],
+            lambda words, affix: (
+                ["walked", "walking"] if words == "walk" and affix == "SFX" else []
+            ),
         )
         client.force_login(user)
         url = reverse(
@@ -113,7 +113,7 @@ class TestWordAffixViews:
         )
         response = logged_in_client.get(url)
         assert response.status_code == 200
-        html = response.content.decode()        # Both affixes should be present
+        html = response.content.decode()  # Both affixes should be present
         assert "Prefix A" in html
         assert "Prefix B" in html
         # Only affix_a should be checked
@@ -168,6 +168,37 @@ class TestWordAffixViews:
         assert affix_a.id in affix_ids
         assert affix_b.id in affix_ids
 
+    def test_update_word_affixes_project_scope_limted(
+        self, client, permissioned_user, kovol_project, english_project
+    ):
+        """Test to ensure that affixes from other projects do not show in rendered form."""
+        affix_a = models.Affix.objects.create(
+            project=kovol_project, name="Prefix A", applies_to="n", affix_letter="A"
+        )
+        affix_b = models.Affix.objects.create(
+            project=kovol_project, name="Prefix B", applies_to="n", affix_letter="B"
+        )
+        other_project_affix = models.Affix.objects.create(
+            project=english_project,
+            name="Other project affix",
+            applies_to="n",
+            affix_letter="A",
+        )
+        word = models.LexiconEntry.objects.create(project=kovol_project, text="hobol")
+        url = reverse(
+            "lexicon:word_update_affixes",
+            kwargs={"lang_code": kovol_project.language_code, "pk": word.pk},
+        )
+        # Select both affixes
+        client.force_login(permissioned_user)
+        response = client.get(url, HTTP_HX_REQUEST="true", follow=True)
+        # Should redirect to the affix list fragment (200 or 302 depending on htmx follow)
+        assert response.status_code == 200
+        # Refresh word from DB and check affixes
+        assert "Other project affix" not in response.content.decode()
+        assert "Prefix A" in response.content.decode()
+        assert "Prefix B" in response.content.decode()
+
     def test_update_word_affixes_post_removes_affix(
         self, client, permissioned_user, kovol_project
     ):
@@ -192,6 +223,19 @@ class TestWordAffixViews:
         affix_ids = set(word.affixes.values_list("id", flat=True))
         assert affix_a.id in affix_ids
         assert affix_b.id not in affix_ids
+
+    def test_update_word_affixes_wrong_project_404(
+        self, client, permissioned_user, kovol_project, english_project
+    ):
+        """A word belonging to one project should not be editable via another project's lang_code."""
+        word = models.LexiconEntry.objects.create(project=kovol_project, text="hobol")
+        url = reverse(
+            "lexicon:word_update_affixes",
+            kwargs={"lang_code": english_project.language_code, "pk": word.pk},
+        )
+        client.force_login(permissioned_user)
+        response = client.get(url)
+        assert response.status_code == 404
 
     def test_update_word_affixes_post_empty(
         self, client, permissioned_user, kovol_project
