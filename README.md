@@ -21,8 +21,10 @@ https://lexicon.reachkovol.com
 - Pagination doesn't work in main view, htmx request doesn't have pagination info attached.
 - When saving a paradigm a button appears for a split second under the grid.
 - Paradigms and Affixes are currently __all__. There needs to be filtering to only allow attaching to the correct POS.
-- Login rendered in paradigm box on detail page when logged out.
 - word variations are not included in EntryDetail page hunspell conjugations
+-
+- Check variations are in spell check "inandolob"
+- Editing affixes, variations or paradigm should impact the spellcheck exports.
 
 ## UI
 
