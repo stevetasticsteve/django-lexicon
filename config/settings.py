@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import toml
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -267,8 +268,8 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 86400.0,  # 24 hours in seconds
     },
     "cleanup-inactive-users": {
-        "task": "yourapp.tasks.cleanup_inactive_users",
-        "schedule": {"day_of_month": 1, "hour": 2, "minute": 0},
+        "task": "apps.lexicon.tasks.cleanup_inactive_users",
+        "schedule": crontab(day_of_month=1, hour=2, minute=0),
         "kwargs": {"days": 7},
     },
 }
