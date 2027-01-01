@@ -11,8 +11,6 @@ https://lexicon.reachkovol.com
 ## Features to implement
 
 - Common misspellings for words. To be used for searches in lexicon and to help spelling suggestions in hunspell
-- Find a way to centrally host .xml and .dic files and have Libre office/word use them. In other words automated
-  updating of spell checks on multiple machines.
 - A way to automate the updating of a paratext spellingstatus file.
 - Bulk changes to characters (phonetics -> orthography)
 
@@ -22,9 +20,9 @@ https://lexicon.reachkovol.com
 - When saving a paradigm a button appears for a split second under the grid.
 - Paradigms and Affixes are currently __all__. There needs to be filtering to only allow attaching to the correct POS.
 - word variations are not included in EntryDetail page hunspell conjugations
--
 - Check variations are in spell check "inandolob"
 - Editing affixes, variations or paradigm should impact the spellcheck exports.
+- Need to trigger save method after updating variations.
 
 ## UI
 
