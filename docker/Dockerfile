@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:debian
+FROM ghcr.io/astral-sh/uv:python3.15-trixie
 
 # System dependencies
 RUN apt-get update && \
